@@ -9,6 +9,32 @@ Right now the project compares:
 
 It gives both models the same question, asks a judge model to score the answers, shows a clean dashboard in the terminal, and stores results so you can review them later.
 
+## Screenshots
+
+### Dashboard
+
+![Dashboard](img/screenshot1.png)
+
+### Single Evaluation Flow
+
+![Single Evaluation](img/screenshot2.png)
+
+### Model Answers View
+
+![Model Answers](img/screenshot3.png)
+
+### Score Breakdown
+
+![Score Breakdown](img/screenshot4.png)
+
+### Recent Evaluations
+
+![Recent Evaluations](img/screenshot5.png)
+
+### Winner Statistics
+
+![Winner Statistics](img/screensshot6.png)
+
 ## What This Project Does
 
 For every question, the app:
