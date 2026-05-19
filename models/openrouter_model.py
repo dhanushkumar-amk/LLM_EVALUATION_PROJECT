@@ -1,0 +1,109 @@
+# models/openrouter_model.py
+
+import requests
+from config.settings import (
+    OPENROUTER_API_KEY,
+    OPENROUTER_MODEL,
+    OPENROUTER_JUDGE,
+    OPENROUTER_BASE_URL
+)
+
+# List of free models to try in order
+FREE_MODELS = [
+    "google/gemma-3-4b-it:free",
+    "google/gemma-3-1b-it:free",
+    "meta-llama/llama-4-scout:free",
+    "microsoft/phi-4-reasoning:free",
+    "qwen/qwen3-4b:free",
+]
+
+
+def setup_openrouter():
+    try:
+        print("✅ OpenRouter setup done!")
+        return True
+    except Exception as e:
+        print(f"❌ OpenRouter setup failed: {e}")
+        return False
+
+
+def call_openrouter(model: str, messages: list):
+    """
+    Core function to call OpenRouter API.
+    """
+    try:
+        headers = {
+            "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+            "Content-Type":  "application/json",
+            "HTTP-Referer":  "http://localhost",
+            "X-Title":       "LLM Evaluation"
+        }
+
+        body = {
+            "model":    model,
+            "messages": messages
+        }
+
+        response = requests.post(
+            f"{OPENROUTER_BASE_URL}/chat/completions",
+            headers=headers,
+            json=body,
+            timeout=30
+        )
+
+        data = response.json()
+
+        if "error" in data:
+            print(f"❌ Error: {data['error']['message']}")
+            return None
+
+        if "choices" not in data or len(data["choices"]) == 0:
+            print(f"❌ No choices returned")
+            return None
+
+        return data["choices"][0]["message"]["content"].strip()
+
+    except Exception as e:
+        print(f"❌ Call failed: {e}")
+        return None
+
+
+def ask_openrouter(question: str):
+    """
+    Tries multiple free models until one works.
+    """
+    for model in FREE_MODELS:
+        print(f"  Trying: {model}")
+        answer = call_openrouter(
+            model=model,
+            messages=[{"role": "user", "content": question}]
+        )
+        if answer:
+            print(f"✅ OpenRouter answered! ({len(answer)} chars)")
+            return answer
+        print(f"  ❌ Failed. Trying next...")
+
+    print("❌ All OpenRouter models failed!")
+    return None
+
+
+def ask_openrouter_judge(system_prompt: str, user_prompt: str):
+    """
+    Tries multiple free models as judge.
+    """
+    for model in FREE_MODELS:
+        print(f"  Judge trying: {model}")
+        answer = call_openrouter(
+            model=model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user",   "content": user_prompt}
+            ]
+        )
+        if answer:
+            print(f"✅ Judge answered! ({len(answer)} chars)")
+            return answer
+        print(f"  ❌ Failed. Trying next...")
+
+    print("❌ All Judge models failed!")
+    return None
