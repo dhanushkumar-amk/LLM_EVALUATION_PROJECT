@@ -10,9 +10,13 @@ from evaluation.evaluator import (
     get_batch_summary
 )
 from utils.display import (
+    print_dashboard,
     print_full_result,
     print_batch_summary,
-    print_header
+    print_header,
+    print_notice,
+    print_recent_table,
+    print_stats_summary,
 )
 from database.mongodb import (
     get_recent_evaluations,
@@ -39,15 +43,7 @@ def show_menu():
     """
     Shows main menu options.
     """
-    print("\n" + "="*50)
-    print("  🤖 LLM EVALUATION DASHBOARD")
-    print("="*50)
-    print("  1 → Evaluate single question")
-    print("  2 → Evaluate multiple questions")
-    print("  3 → View recent evaluations")
-    print("  4 → View winner stats")
-    print("  5 → Exit")
-    print("="*50)
+    print_dashboard()
     choice = input("\n  Enter choice (1-5): ").strip()
     return choice
 
@@ -66,7 +62,7 @@ def single_evaluation():
     question = input("\n  Enter your question: ").strip()
 
     if not question:
-        print("❌ Question cannot be empty!")
+        print_notice("Question cannot be empty.", style="red")
         return
 
     # Run evaluation
@@ -75,7 +71,7 @@ def single_evaluation():
     if result:
         print_full_result(result)
     else:
-        print("❌ Evaluation failed! Try again.")
+        print_notice("Evaluation failed. Try again.", style="red")
 
 
 # ─────────────────────────────────
@@ -89,8 +85,7 @@ def batch_evaluation():
     """
     print_header("📋 BATCH EVALUATION")
 
-    print("\n  Enter questions one by one.")
-    print("  Type 'done' when finished.\n")
+    print_notice("Enter questions one by one.\nType 'done' when finished.", style="magenta")
 
     questions = []
 
@@ -103,13 +98,13 @@ def batch_evaluation():
         if question:
             questions.append(question)
         else:
-            print("  ⚠️  Empty question skipped.")
+            print_notice("Empty question skipped.", style="yellow")
 
     if not questions:
-        print("❌ No questions entered!")
+        print_notice("No questions entered.", style="red")
         return
 
-    print(f"\n✅ {len(questions)} questions collected.")
+    print_notice(f"{len(questions)} questions collected.", style="green")
 
     # Run batch
     results = run_batch_evaluation(questions, save=True)
@@ -137,16 +132,10 @@ def view_recent():
     results = get_recent_evaluations(limit=5)
 
     if not results:
-        print("\n  No evaluations found yet!")
-        print("  Run option 1 or 2 first.\n")
+        print_notice("No evaluations found yet.\nRun option 1 or 2 first.", style="yellow")
         return
 
-    for i, result in enumerate(results, 1):
-        print(f"\n  [{i}] Question: {result['question']}")
-        print(f"      Winner:   {result['winner'].upper()}")
-        print(f"      Groq:     {result['scores']['groq']['percentage']}%")
-        print(f"      OpenRouter: {result['scores']['deepseek']['percentage']}%")
-        print(f"      Time:     {result['timestamp']}")
+    print_recent_table(results)
 
 
 # ─────────────────────────────────
@@ -163,22 +152,10 @@ def view_stats():
     stats = get_winner_stats()
 
     if total == 0:
-        print("\n  No evaluations yet!")
-        print("  Run option 1 or 2 first.\n")
+        print_notice("No evaluations yet.\nRun option 1 or 2 first.", style="yellow")
         return
 
-    print(f"\n  Total Evaluations : {total}")
-    print(f"  🟠 Groq Wins      : {stats['groq_wins']}")
-    print(f"  🔵 OpenRouter Wins: {stats['deepseek_wins']}")
-    print(f"  🤝 Ties           : {stats['ties']}")
-
-    # Overall winner
-    if stats["groq_wins"] > stats["deepseek_wins"]:
-        print("\n  🏆 Overall Leader: GROQ")
-    elif stats["deepseek_wins"] > stats["groq_wins"]:
-        print("\n  🏆 Overall Leader: OPENROUTER")
-    else:
-        print("\n  🏆 Overall Leader: TIE")
+    print_stats_summary(total, stats)
 
 
 # ─────────────────────────────────
@@ -198,7 +175,7 @@ def main():
 
     # Step 1 validate all keys
     if not validate_settings():
-        print("❌ Fix your .env file first!")
+        print_notice("Fix your .env file first.", style="red")
         return
 
     # Step 2 setup all models
@@ -225,7 +202,7 @@ def main():
             break
 
         else:
-            print("❌ Invalid choice! Enter 1-5.")
+            print_notice("Invalid choice. Enter 1-5.", style="red")
 
 
 # ─────────────────────────────────

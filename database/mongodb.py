@@ -54,6 +54,9 @@ def save_evaluation(result: dict):
     """
     try:
         collection = get_collection()
+        if collection is None:
+            print("⚠️ Save skipped because MongoDB is unavailable.")
+            return None
 
         # Add timestamp
         result["saved_at"] = datetime.now()
@@ -78,6 +81,8 @@ def get_all_evaluations():
     """
     try:
         collection = get_collection()
+        if collection is None:
+            return []
         results    = list(collection.find({}, {"_id": 0}))
         print(f"✅ Found {len(results)} evaluations")
         return results
@@ -98,6 +103,8 @@ def get_recent_evaluations(limit: int = 5):
     """
     try:
         collection = get_collection()
+        if collection is None:
+            return []
         results    = list(
             collection.find({}, {"_id": 0})
             .sort("saved_at", -1)
@@ -121,6 +128,8 @@ def count_evaluations():
     """
     try:
         collection = get_collection()
+        if collection is None:
+            return 0
         count      = collection.count_documents({})
         print(f"✅ Total evaluations: {count}")
         return count
@@ -140,6 +149,13 @@ def get_winner_stats():
     """
     try:
         collection = get_collection()
+        if collection is None:
+            return {
+                "deepseek_wins": 0,
+                "groq_wins": 0,
+                "ties": 0,
+                "total": 0
+            }
 
         deepseek_wins = collection.count_documents({"winner": "deepseek"})
         groq_wins     = collection.count_documents({"winner": "groq"})

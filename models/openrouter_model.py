@@ -9,12 +9,17 @@ from config.settings import (
 )
 
 # Free models to try in order. Keep the configured defaults first.
-FREE_MODELS = [
+ANSWER_MODELS = [
     OPENROUTER_MODEL,
-    OPENROUTER_JUDGE,
     "deepseek/deepseek-v4-flash:free",
-    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     "poolside/laguna-xs.2:free",
+    "baidu/cobuddy:free",
+]
+
+JUDGE_MODELS = [
+    OPENROUTER_JUDGE,
+    "poolside/laguna-xs.2:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     "baidu/cobuddy:free",
 ]
 
@@ -62,7 +67,13 @@ def call_openrouter(model: str, messages: list):
             print(f"❌ No choices returned")
             return None
 
-        return data["choices"][0]["message"]["content"].strip()
+        message = data["choices"][0]["message"]
+        content = message.get("content")
+        if not content:
+            print("❌ Empty content returned")
+            return None
+
+        return content.strip()
 
     except Exception as e:
         print(f"❌ Call failed: {e}")
@@ -73,7 +84,7 @@ def ask_openrouter(question: str):
     """
     Tries multiple free models until one works.
     """
-    for model in dict.fromkeys(FREE_MODELS):
+    for model in dict.fromkeys(ANSWER_MODELS):
         print(f"  Trying: {model}")
         answer = call_openrouter(
             model=model,
@@ -92,7 +103,7 @@ def ask_openrouter_judge(system_prompt: str, user_prompt: str):
     """
     Tries multiple free models as judge.
     """
-    for model in dict.fromkeys(FREE_MODELS):
+    for model in dict.fromkeys(JUDGE_MODELS):
         print(f"  Judge trying: {model}")
         answer = call_openrouter(
             model=model,

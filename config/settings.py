@@ -1,8 +1,21 @@
 # config/settings.py
 
 import os
+import sys
 from dotenv import load_dotenv
 
+
+def configure_console():
+    """
+    Prefer UTF-8 output so emoji logging works on Windows terminals.
+    """
+    for stream_name in ("stdout", "stderr"):
+        stream = getattr(sys, stream_name, None)
+        if stream and hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
+configure_console()
 load_dotenv()
 
 # Groq settings
