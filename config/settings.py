@@ -11,8 +11,8 @@ GROQ_MODEL       = "llama-3.1-8b-instant"
 
 # OpenRouter settings
 OPENROUTER_API_KEY  = os.getenv("OPENROUTER_API_KEY")
-OPENROUTER_MODEL    = "google/gemma-3-4b-it:free"       # ← new
-OPENROUTER_JUDGE    = "google/gemma-3-4b-it:free"       # ← new
+OPENROUTER_MODEL    = "deepseek/deepseek-v4-flash:free"
+OPENROUTER_JUDGE    = "deepseek/deepseek-v4-flash:free"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 # MongoDB settings

@@ -8,13 +8,14 @@ from config.settings import (
     OPENROUTER_BASE_URL
 )
 
-# List of free models to try in order
+# Free models to try in order. Keep the configured defaults first.
 FREE_MODELS = [
-    "google/gemma-3-4b-it:free",
-    "google/gemma-3-1b-it:free",
-    "meta-llama/llama-4-scout:free",
-    "microsoft/phi-4-reasoning:free",
-    "qwen/qwen3-4b:free",
+    OPENROUTER_MODEL,
+    OPENROUTER_JUDGE,
+    "deepseek/deepseek-v4-flash:free",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "poolside/laguna-xs.2:free",
+    "baidu/cobuddy:free",
 ]
 
 
@@ -72,7 +73,7 @@ def ask_openrouter(question: str):
     """
     Tries multiple free models until one works.
     """
-    for model in FREE_MODELS:
+    for model in dict.fromkeys(FREE_MODELS):
         print(f"  Trying: {model}")
         answer = call_openrouter(
             model=model,
@@ -91,7 +92,7 @@ def ask_openrouter_judge(system_prompt: str, user_prompt: str):
     """
     Tries multiple free models as judge.
     """
-    for model in FREE_MODELS:
+    for model in dict.fromkeys(FREE_MODELS):
         print(f"  Judge trying: {model}")
         answer = call_openrouter(
             model=model,
